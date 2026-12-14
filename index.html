@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Workflow Console · Interactive Demo</title>
+<style>
+:root{--bg:#f1f5f9;--ink:#0f172a;--mut:#64748b;--card:#fff;--line:#e2e8f0;--pri:#2563eb;--pri2:#1d4ed8;--ok:#16a34a;--okbg:#dcfce7;--amb:#d97706;--ambbg:#fef3c7;--bad:#dc2626;--navy:#0f172a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation}
+body{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header .back{background:#1e293b;color:#fff;border:0;border-radius:12px;min-width:48px;height:44px;font-size:15px;font-weight:600;display:none}
+header.sub .back{display:block}
+header h1{font-size:16px;margin:0;flex:1;font-weight:700;line-height:1.2}
+header h1 small{display:block;font-weight:500;color:#94a3b8;font-size:12px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#fde68a;color:#78350f;border-radius:99px;padding:5px 9px;white-space:nowrap}
+main{padding:14px}
+.view{display:none;animation:fade .25s ease}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:21px;margin:4px 0 4px}
+p.lead{color:var(--mut);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;min-height:68px;font:inherit;color:inherit}
+.tile:active{background:#eef2ff}
+.tile .ic{font-size:26px;width:44px;height:44px;border-radius:12px;background:#eff6ff;display:grid;place-items:center;flex:none}
+.tile b{display:block;font-size:16px}.tile span{color:var(--mut);font-size:13.5px}
+.tile .go{margin-left:auto;color:#94a3b8;font-size:22px}
+button.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:17px;font-family:inherit;margin-top:10px}
+button.btn:active{background:var(--pri2)}
+button.btn.ok{background:var(--ok)}
+button.btn.ghost{background:#e2e8f0;color:var(--ink)}
+button.btn:disabled{background:#cbd5e1;color:#64748b}
+.why{font-size:13px;color:var(--amb);text-align:center;margin-top:6px;font-weight:600}
+.steps{display:flex;gap:4px;margin:0 0 12px}
+.steps i{flex:1;height:6px;border-radius:9px;background:#cbd5e1;transition:background .3s}
+.steps i.d{background:var(--pri)}.steps i.f{background:var(--ok)}
+.stlabel{font-size:12.5px;color:var(--mut);font-weight:600;margin:-6px 0 10px;text-transform:uppercase;letter-spacing:.04em}
+.raw{font-size:14.5px;white-space:pre-wrap;border-radius:14px;padding:12px}
+.raw.chat{background:#dcf8c6;border-top-left-radius:2px}
+.raw.mail{background:#fff;border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.chan{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+table.x{border-collapse:collapse;width:100%;font-size:13px;font-family:ui-monospace,Menlo,monospace;background:#fff}
+table.x td,table.x th{border:1px solid #cbd5e1;padding:6px 7px;text-align:left}
+table.x th{background:#e2e8f0;font-weight:600}
+.field{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);animation:pop .35s ease}
+.field:last-child{border:0}
+.field .k{color:var(--mut);font-size:13.5px}.field .v{font-weight:600;text-align:right}
+.field.flag{background:var(--ambbg);margin:0 -8px;padding:11px 8px;border-radius:10px;border:0;display:block}
+.field.flag .row{display:flex;justify-content:space-between;gap:10px}
+.field.flag .hint{font-size:13px;color:#92400e;margin:4px 0 8px}
+.field.fixed{background:var(--okbg)}
+@keyframes pop{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:15px;font-family:inherit;color:var(--ink)}
+.chip.sel{border-color:var(--pri);background:#eff6ff;color:var(--pri2)}
+.chip.amb{border-color:#f59e0b}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #bfdbfe;border-top-color:var(--pri);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{border-radius:14px;padding:14px;font-weight:700;display:flex;gap:10px;align-items:center}
+.banner.ok{background:var(--okbg);color:#14532d}
+.tl{list-style:none;margin:10px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 14px 30px;font-size:14.5px;animation:pop .4s ease}
+.tl li:before{content:"";position:absolute;left:8px;top:18px;bottom:-2px;width:2px;background:#cbd5e1}
+.tl li:last-child:before{display:none}
+.tl li i{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;display:grid;place-items:center;font-style:normal}
+.tl li small{display:block;color:var(--mut)}
+.stat{display:flex;gap:8px;margin-bottom:10px}
+.stat div{flex:1;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mut)}
+.stat .g b{color:var(--ok)}.stat .a b{color:var(--amb)}
+table.r{width:100%;border-collapse:collapse;font-size:14px}
+table.r td,table.r th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.r th{color:var(--mut);font-size:12px;text-transform:uppercase}
+table.r tr.ex td{background:var(--ambbg)}
+.tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 8px}
+.tag.ok{background:var(--okbg);color:#166534}.tag.am{background:#fde68a;color:#78350f}
+.bar{height:10px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .5s}
+.chatwin{background:#e5ddd5;border-radius:16px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.chathead{background:#075e54;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14.5px;margin-bottom:2px}
+.chathead small{display:block;font-weight:400;opacity:.8}
+.msg{max-width:86%;border-radius:12px;padding:9px 11px;font-size:14.5px;background:#fff;animation:pop .35s ease;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg.me{align-self:flex-end;background:#dcf8c6}
+.msg .who{font-size:12px;font-weight:700;color:#0d9488;display:block;margin-bottom:2px}
+.msg.bot{border-left:4px solid var(--pri)}
+.msg.bot .who{color:var(--pri2)}
+.msg time{display:block;text-align:right;font-size:11px;color:#94a3b8}
+.typing{align-self:flex-start;background:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.seg{display:flex;background:#e2e8f0;border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:46px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;font-family:inherit;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.form label{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin:10px 0 4px}
+.form .in{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#f8fafc;font-size:15px;transition:background .3s,border-color .3s}
+.form .in.filled{background:#ecfdf5;border-color:#86efac}
+.form .in:empty:before{content:"—";color:#cbd5e1}
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;font-size:13.5px;min-height:250px}
+.doc h4{margin:0 0 8px;font-size:15px;letter-spacing:.04em}
+.doc .ln{height:8px;background:#e2e8f0;border-radius:4px;margin:8px 0}
+.doc .sign{position:absolute;right:14px;bottom:14px;width:130px;height:130px;border:2px dashed #cbd5e1;border-radius:50%;display:grid;place-items:center;color:#cbd5e1;font-size:12px;text-align:center}
+.stamp{position:absolute;right:14px;bottom:14px;width:130px;height:130px;border:4px solid #b91c1c;border-radius:50%;color:#b91c1c;display:grid;place-items:center;text-align:center;font-weight:800;font-size:12px;letter-spacing:.05em;line-height:1.25;transform:rotate(-14deg);animation:thud .45s cubic-bezier(.2,1.6,.4,1) both;background:rgba(255,255,255,.4)}
+.stamp:before{content:"";position:absolute;inset:6px;border:1.5px solid #b91c1c;border-radius:50%}
+@keyframes thud{from{opacity:0;transform:scale(2.2) rotate(-30deg)}to{opacity:.88;transform:scale(1) rotate(-14deg)}}
+.dl{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.dl li{position:relative;padding:0 0 12px 46px}
+.dl li:before{content:"";position:absolute;left:19px;top:40px;bottom:-4px;width:3px;background:#cbd5e1;transition:background .4s}
+.dl li.d:before{background:var(--ok)}
+.dl li:last-child:before{display:none}
+.dl .n{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:#e2e8f0;color:#475569;display:grid;place-items:center;font-size:19px;transition:.3s}
+.dl li.d .n{background:var(--ok);color:#fff}
+.dl li.cur .n{background:var(--pri);color:#fff;box-shadow:0 0 0 6px #bfdbfe}
+.dl button.t{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;font:inherit;color:inherit}
+.dl li.cur button.t{border-color:var(--pri)}
+.dl b{display:block}.dl .who{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;display:inline-block;margin-top:2px}
+.who.c{background:#e0f2fe;color:#075985}.who.a{background:#ede9fe;color:#5b21b6}.who.h{background:#fef3c7;color:#92400e}
+.dl .det{display:none;margin-top:8px;font-size:14px;color:#334155}
+.dl li.open .det{display:block}
+.mini{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.ph{border:2px dashed #94a3b8;border-radius:14px;padding:16px;text-align:center;color:#475569;background:#f8fafc;font-weight:600}
+.proof li{margin:6px 0;font-size:14px}
+.next{margin-top:14px}
+.foot{text-align:center;color:#94a3b8;font-size:12px;margin:18px 0 8px}
+.reset{background:none;border:0;color:var(--mut);text-decoration:underline;font-family:inherit;font-size:13px;min-height:44px;padding:0 10px}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <button class="back" data-go="home" aria-label="Back to menu">← Menu</button>
+  <h1 id="ttl">Workflow Console<small>Interactive demo · tap through</small></h1>
+  <span class="pill">Demo data</span>
+</header>
+<main>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <h2>Orders in. People confirm. Systems updated.</h2>
+  <p class="lead">A guided walk-through of a workflow system running for a trading company. Everything here is sample data.</p>
+  <button class="tile" data-go="orders"><div class="ic">📥</div><div><b>1 · Order intake</b><span>Messy order in → AI reads → you confirm → ERP</span></div><i class="go">›</i></button>
+  <button class="tile" data-go="recon"><div class="ic">🧾</div><div><b>2 · Daily reconciliation</b><span>Statement generated and sent automatically</span></div><i class="go">›</i></button>
+  <button class="tile" data-go="bot"><div class="ic">💬</div><div><b>3 · Group-chat bot</b><span>Updates pushed into the team chat</span></div><i class="go">›</i></button>
+  <button class="tile" data-go="docs"><div class="ic">📝</div><div><b>4 · Forms &amp; stamping</b><span>Auto-fill submissions, stamp documents</span></div><i class="go">›</i></button>
+  <button class="tile" data-go="deliver"><div class="ic">🚀</div><div><b>5 · How we deliver</b><span>From a chat message to live in production</span></div><i class="go">›</i></button>
+  <button class="tile" data-go="close"><div class="ic">🎯</div><div><b>6 · Your workflow next?</b><span>2-week pilot scoping</span></div><i class="go">›</i></button>
+  <div class="card proof">
+    <b>In daily use at a trading company</b>
+    <ul style="margin:8px 0 0;padding-left:18px">
+      <li>Built and maintained by one person</li>
+      <li>Multi-channel orders flow into the client's ERP, about 60,000 orders a month</li>
+      <li>Daily reconciliation, statements sent to the client automatically</li>
+      <li>AI parses orders; a human confirms before entry</li>
+      <li>Also: a WeChat Work bot, automatic form filling, document stamping. The team uses them daily.</li>
+    </ul>
+  </div>
+  <button class="btn" data-go="orders">Start the demo ›</button>
+  <p class="foot">All names, orders and amounts on these screens are invented.</p>
+</section>
+
+<!-- 1 ORDERS -->
+<section class="view" id="v-orders">
+  <h2>1 · Order intake</h2>
+  <p class="lead">Orders arrive messy: chat, email, spreadsheet. Nobody re-types them.</p>
+  <div class="steps" id="o-steps"><i></i><i></i><i></i><i></i></div>
+  <div class="stlabel" id="o-label">Waiting for an order</div>
+  <div id="o-body"></div>
+  <p class="foot" id="o-count"></p>
+</section>
+
+<!-- 2 RECON -->
+<section class="view" id="v-recon">
+  <h2>2 · Daily reconciliation</h2>
+  <p class="lead">Every day the system checks orders against the records. People look only at exceptions.</p>
+  <div id="r-body"></div>
+</section>
+
+<!-- 3 BOT -->
+<section class="view" id="v-bot">
+  <h2>3 · Group-chat bot</h2>
+  <p class="lead">A WeChat Work bot pushes updates into the client's group chats, so nobody has to go looking.</p>
+  <div class="chatwin" id="b-chat">
+    <div class="chathead">Demo Trading · Ops group<small>Workflow Bot, Sam, Mei · demo</small></div>
+  </div>
+  <div id="b-ctl"></div>
+</section>
+
+<!-- 4 DOCS -->
+<section class="view" id="v-docs">
+  <h2>4 · Forms &amp; stamping</h2>
+  <p class="lead">Repetitive paperwork done for you. A person still approves.</p>
+  <div class="seg"><button class="on" data-seg="form">Form auto-fill</button><button data-seg="stamp">Document stamping</button></div>
+  <div id="d-form" class="card form"></div>
+  <div id="d-stamp" class="card" style="display:none"></div>
+</section>
+
+<!-- 5 DELIVER -->
+<section class="view" id="v-deliver">
+  <h2>5 · How we deliver</h2>
+  <p class="lead">Every change follows the same tracked path. Tap a step, or press play.</p>
+  <ul class="dl" id="dl"></ul>
+  <button class="btn" id="dl-play">▶ Play the whole flow</button>
+  <div class="banner ok" id="dl-done" style="display:none;margin-top:12px">✓ Live, and the client confirmed. Often the same or next day.</div>
+</section>
+
+<!-- 6 CLOSE -->
+<section class="view" id="v-close">
+  <h2>Your workflow next?</h2>
+  <p class="lead">2-week pilot scoping. Tap what hurts most:</p>
+  <div class="chips" id="c-chips">
+    <button class="chip">Orders</button><button class="chip">Invoices</button><button class="chip">Reconciliation</button><button class="chip">Documents</button><button class="chip">Forms</button><button class="chip">Something else</button>
+  </div>
+  <div class="card" id="c-sum" style="margin-top:14px"></div>
+  <div class="card">
+    <b>What happens in the 2 weeks</b>
+    <ol style="padding-left:20px;margin:8px 0 0">
+      <li>You show us one workflow, as it runs today.</li>
+      <li>We map it and agree what "done" looks like.</li>
+      <li>You see a working prototype on sample data.</li>
+    </ol>
+  </div>
+  <div class="ph">[ Contact name · phone · email — to be filled ]</div>
+  <button class="btn ghost" data-go="home">← Back to menu</button>
+  <p style="text-align:center"><button class="reset" id="reset">Reset demo</button></p>
+</section>
+
+</main>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var TITLES={home:["Workflow Console","Interactive demo · tap through"],orders:["Order intake","Demo Trading Pte Ltd"],recon:["Daily reconciliation","Demo Trading Pte Ltd"],bot:["Group-chat bot","Demo Trading Pte Ltd"],docs:["Forms & stamping","Demo Trading Pte Ltd"],deliver:["How we deliver","From chat to live"],close:["Your workflow next?","2-week pilot scoping"]};
+var ORDER=["home","orders","recon","bot","docs","deliver","close"];
+var token=0, timers=[];
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
+function clearAll(){timers.forEach(clearTimeout);timers=[];token++}
+function nextBtn(cur){var i=ORDER.indexOf(cur);return i<ORDER.length-1?'<button class="btn ghost next" data-go="'+ORDER[i+1]+'">Next: '+TITLES[ORDER[i+1]][0]+' ›</button>':''}
+function go(v){
+  clearAll();
+  $$(".view").forEach(function(e){e.classList.remove("on")});
+  $("#v-"+v).classList.add("on");
+  $("#hdr").classList.toggle("sub",v!=="home");
+  $("#ttl").innerHTML=TITLES[v][0]+"<small>"+TITLES[v][1]+"</small>";
+  window.scrollTo(0,0);
+  try{history.replaceState(null,"","#"+v)}catch(e){}
+  if(v==="orders")ordersInit();
+  if(v==="recon")reconInit();
+  if(v==="bot")botInit();
+  if(v==="docs")docsInit();
+  if(v==="deliver")deliverInit();
+  if(v==="close")closeInit();
+}
+
+/* ---------- 1 ORDERS ---------- */
+var SAMPLES=[
+ {ch:"Chat message",kind:"chat",raw:"hi, reorder same as last time ya\n- 200 box cable ties 200mm\n- 50 pcs M8 bolt (zinc one)\n- 10 gloves size L\ndeliver fri pls, thanks!\n- Sam, Sample Hardware Co",
+  fields:[["Customer","Sample Hardware Co"],["Cable ties 200mm","200 box"],["M8 zinc bolt","50 pcs"],["Gloves, size L","10 ?","flag","Unit is unclear: carton or pack?",["10 carton","10 pack"]],["Delivery","Friday"]]},
+ {ch:"Email",kind:"mail",raw:"From: purchasing@demo-foods.example\nSubject: PO-DEMO-7781\n\nPlease supply:\n40 x packing tape 48mm\n12 x pallet wrap roll\nDeliver next week, mornings.\nRegards, Demo Foods Pte Ltd",
+  fields:[["Customer","Demo Foods Pte Ltd"],["PO number","PO-DEMO-7781"],["Packing tape 48mm","40 rolls"],["Pallet wrap","12 rolls"],["Delivery","Next week ?","flag","'Next week, mornings': which day?",["Mon AM","Wed AM","Fri AM"]]]},
+ {ch:"Excel sheet",kind:"xls",raw:"",
+  fields:[["Customer","Acme Test Trading"],["Label stickers","100 pcs"],["Stretch film","20 rolls"],["Carton box A4","1O0 ?","flag","Qty cell reads '1O0': 10 or 100?",["10 pcs","100 pcs"]],["Delivery","Tuesday"]]}
+];
+var ord={n:0,idx:0,stage:"idle",done:0,sel:null,erp:5531,tm:[0,0,0,0]};
+function fmtT(m){var h=10+Math.floor(m/60),mm=m%60;return h+":"+(mm<10?"0":"")+mm}
+function xlsRaw(){return '<table class="x"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr><th>1</th><td>Cust</td><td>Acme Test Trading</td><td></td></tr><tr><th>2</th><td>Label stickers</td><td>100</td><td>pcs</td></tr><tr><th>3</th><td>Stretch film</td><td>20</td><td>rl</td></tr><tr><th>4</th><td>Carton box A4</td><td style="background:#fef3c7">1O0</td><td>pcs</td></tr><tr><th>5</th><td>Deliver</td><td>Tue</td><td></td></tr></table>'}
+function rawHtml(s){
+  if(s.kind==="xls")return '<div class="chan">📊 '+s.ch+' · orders.xlsx</div>'+xlsRaw();
+  var ic=s.kind==="chat"?"💬":"✉️";
+  return '<div class="chan">'+ic+' '+s.ch+'</div><div class="raw '+s.kind+'">'+esc(s.raw)+'</div>';
+}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function ordersInit(){ord.stage="idle";ord.sel=null;ordersRender()}
+function setSteps(n,fin){$$("#o-steps i").forEach(function(e,i){e.className=i<n?(fin?"f":"d"):""})}
+function ordersRender(){
+  var b=$("#o-body"),s=SAMPLES[ord.idx%3],h="";
+  $("#o-count").textContent=ord.done?("Orders handled in this demo session: "+ord.done):"";
+  if(ord.stage==="idle"){
+    setSteps(0);$("#o-label").textContent="Waiting for an order";
+    b.innerHTML='<div class="card" style="text-align:center;color:#64748b">📭 Inbox is empty.<br>Tap below to receive a sample order.</div><button class="btn" data-a="o-new">＋ New order</button>'+nextBtn("orders");
+  }else if(ord.stage==="arrived"){
+    setSteps(1);$("#o-label").textContent="1 · Order arrives";
+    b.innerHTML='<div class="card">'+rawHtml(s)+'</div><div class="card"><span class="spin"></span>AI is reading the order…</div>';
+  }else if(ord.stage==="reading"||ord.stage==="review"){
+    setSteps(2);$("#o-label").textContent=ord.stage==="reading"?"2 · AI extracts fields":"3 · Your turn: check and confirm";
+    var shown=ord.shown||0,f="";
+    s.fields.forEach(function(x,i){
+      if(i>=shown)return;
+      if(x[2]==="flag"){
+        if(ord.sel!==null){f+='<div class="field fixed"><span class="k">'+esc(x[0])+' <small>(fixed by you)</small></span><span class="v">'+esc(x[4][ord.sel])+' ✓</span></div>'}
+        else{f+='<div class="field flag"><div class="row"><span class="k">⚠ '+esc(x[0])+'</span><span class="v">'+esc(x[1])+'</span></div><div class="hint">'+esc(x[3])+'</div><div class="chips">'+x[4].map(function(o,j){return '<button class="chip amb" data-a="o-pick" data-i="'+j+'">'+esc(o)+'</button>'}).join("")+'</div></div>'}
+      }else f+='<div class="field"><span class="k">'+esc(x[0])+'</span><span class="v">'+esc(x[1])+'</span></div>';
+    });
+    var allIn=shown>=s.fields.length;
+    var can=allIn&&ord.sel!==null;
+    b.innerHTML='<details class="card" '+(allIn?'':'open')+'><summary style="font-weight:600;min-height:32px">Original order ('+s.ch.toLowerCase()+')</summary><div style="margin-top:8px">'+rawHtml(s)+'</div></details>'+
+      '<div class="card"><b>AI-extracted fields</b>'+(allIn?'':' <span class="spin" style="margin-left:6px"></span>')+f+'</div>'+
+      (allIn?'<button class="btn ok" data-a="o-confirm" '+(can?'':'disabled')+'>✓ Confirm and enter</button>'+(can?'':'<div class="why">Resolve the amber field first. AI flags what it is unsure about.</div>'):'');
+  }else if(ord.stage==="entering"){
+    setSteps(3);$("#o-label").textContent="4 · Entering into ERP";
+    b.innerHTML='<div class="card"><span class="spin"></span>Writing to ERP…</div>';
+  }else if(ord.stage==="done"){
+    setSteps(4,true);$("#o-label").textContent="Done";
+    var t=ord.tm;
+    b.innerHTML='<div class="banner ok">✓ Entered into ERP · SO-DEMO-'+ord.erp+'</div><div class="card"><b>Status timeline</b><ul class="tl">'+
+     '<li><i>✓</i>Order received<small>'+s.ch+' · '+fmtT(t[0])+'</small></li>'+
+     '<li><i>✓</i>AI parsed the fields<small>1 field flagged for a person · '+fmtT(t[1])+'</small></li>'+
+     '<li><i>✓</i>Confirmed by demo.user<small>Logged in the audit trail · '+fmtT(t[2])+'</small></li>'+
+     '<li><i>✓</i>Entered into ERP<small>SO-DEMO-'+ord.erp+' · '+fmtT(t[3])+'</small></li></ul></div>'+
+     '<button class="btn" data-a="o-new">＋ New order</button>'+nextBtn("orders");
+  }
+}
+function ordersNew(){
+  var my=token,s=SAMPLES[ord.idx%3];ord.stage="arrived";ord.sel=null;ord.shown=0;
+  var base=2+ord.done*7;ord.tm=[base,base,base+2,base+2];
+  ordersRender();window.scrollTo(0,0);
+  later(function(){ord.stage="reading";ordersRender();step()},1100);
+  function step(){
+    if(my!==token)return;
+    if(ord.shown<s.fields.length){ord.shown++;ordersRender();later(step,420)}
+    else{ord.stage="review";ordersRender()}
+  }
+}
+function ordersConfirm(){
+  ord.stage="entering";ordersRender();
+  later(function(){ord.stage="done";ord.done++;ordersRender();ord.idx++;ord.erp++;$("#o-count").textContent="Orders handled in this demo session: "+ord.done},1100);
+}
+
+/* ---------- 2 RECON ---------- */
+var rec={stage:"idle"};
+var ROWS=[["Sample Hardware Co","DEMO-1042","$ 1,240.00","m"],["Demo Foods Pte Ltd","DEMO-1043","$ 860.50","m"],["Acme Test Trading","DEMO-1044","$ 2,015.00","m"],["Sample Hardware Co","DEMO-1045","$ 310.00","m"],["Demo Foods Pte Ltd","DEMO-1046","$ 478.20","x1"],["Acme Test Trading","DEMO-1047","$ 1,090.00","m"],["Sample Hardware Co","DEMO-1048","$ 95.00","x2"]];
+function reconInit(){rec.stage="idle";reconRender()}
+function reconRender(){
+  var b=$("#r-body");
+  if(rec.stage==="idle"){b.innerHTML='<div class="card" style="text-align:center;color:#64748b">🗓 Today · demo day<br>No statement generated yet.</div><button class="btn" data-a="r-gen">Generate today\'s statement</button>'+nextBtn("recon")}
+  else if(rec.stage==="work"){
+    var my=token;b.innerHTML='<div class="card"><b id="r-msg"><span class="spin"></span>Pulling today\'s orders…</b><div class="bar"><i id="r-bar"></i></div></div>';
+    var msgs=[["Pulling today's orders…",25],["Matching against ERP records…",55],["Checking amounts…",80],["Building statement…",100]];
+    msgs.forEach(function(m,i){later(function(){if(my!==token)return;$("#r-msg").innerHTML='<span class="spin"></span>'+m[0];$("#r-bar").style.width=m[1]+"%"},i*650)});
+    later(function(){if(my!==token)return;rec.stage="ready";reconRender()},msgs.length*650+250);
+  }else{
+    var rows=ROWS.map(function(r){var ex=r[3][0]==="x";return '<tr class="'+(ex?'ex':'')+'"><td>'+r[1]+'<br><small style="color:#64748b">'+r[0]+'</small></td><td>'+r[2]+'</td><td><span class="tag '+(ex?'am':'ok')+'">'+(ex?(r[3]==="x1"?'Amount differs':'Not in ERP'):'Matched')+'</span></td></tr>'}).join("");
+    var sent=rec.stage==="sent";
+    b.innerHTML='<div class="stat"><div><b>7</b><span>Orders</span></div><div class="g"><b>5</b><span>Matched</span></div><div class="a"><b>2</b><span>Exceptions</span></div></div>'+
+     '<div class="card"><b>Statement · Demo Sample Customers</b><table class="r"><tr><th>Order</th><th>Amount</th><th>Status</th></tr>'+rows+'</table></div>'+
+     (sent?'<div class="banner ok">✓ Sent to client · statement sent automatically</div><p class="lead" style="margin-top:10px">This runs every day on its own. Your team only reviews the 2 exceptions.</p>'+nextBtn("recon")
+      :'<button class="btn ok" data-a="r-send">📤 Send to client</button><p class="lead" style="text-align:center;margin-top:8px">In production this step happens automatically each day.</p>');
+  }
+}
+
+/* ---------- 3 BOT ---------- */
+var bot={n:0};
+var BMSGS=[
+ {who:"Mei",me:0,t:"Morning! Any updates on the Sample Hardware order?"},
+ {bot:1,t:"Order SO-DEMO-5531 for Sample Hardware Co was entered into ERP ✓<br><small>3 items · delivery Friday · confirmed by demo.user</small>"},
+ {bot:1,t:"Daily statement sent to client ✓<br><small>5 matched · 2 exceptions need review</small>"},
+ {who:"Sam",me:1,t:"Thanks bot. I'll check the 2 exceptions now."},
+ {bot:1,t:"Reminder: 2 exceptions still open on today's statement."}
+];
+function botInit(){
+  bot.n=0;var c=$("#b-chat");c.innerHTML='<div class="chathead">Demo Trading · Ops group<small>Workflow Bot, Sam, Mei · demo</small></div>';
+  c.insertAdjacentHTML("beforeend",msgHtml({who:"Mei",t:BMSGS[0].t},"09:58"));bot.n=1;botCtl();
+}
+function msgHtml(m,tm){
+  if(m.bot)return '<div class="msg bot"><span class="who">🤖 Workflow Bot</span>'+m.t+'<time>'+tm+'</time></div>';
+  return '<div class="msg'+(m.me?' me':'')+'"><span class="who">'+m.who+'</span>'+m.t+'<time>'+tm+'</time></div>';
+}
+function botCtl(){
+  var ctl=$("#b-ctl");
+  if(bot.n<BMSGS.length)ctl.innerHTML='<button class="btn" data-a="b-next">'+(bot.n===1?"▶ Simulate: an order gets entered":BMSGS[bot.n].bot?"▶ Next bot update":"▶ Next message")+'</button>';
+  else ctl.innerHTML='<button class="btn ghost" data-a="b-again">↺ Replay</button>'+nextBtn("bot");
+}
+function botNext(){
+  var c=$("#b-chat"),m=BMSGS[bot.n],my=token;
+  $("#b-ctl").innerHTML='<button class="btn" disabled>…</button>';
+  var tm="10:"+(2+bot.n*3<10?"0":"")+(2+bot.n*3);
+  if(m.bot){
+    c.insertAdjacentHTML("beforeend",'<div class="typing" id="tp"><i></i><i></i><i></i></div>');
+    later(function(){if(my!==token)return;var t=$("#tp");if(t)t.remove();c.insertAdjacentHTML("beforeend",msgHtml(m,tm));bot.n++;botCtl();window.scrollTo(0,document.body.scrollHeight)},900);
+  }else{c.insertAdjacentHTML("beforeend",msgHtml(m,tm));bot.n++;botCtl()}
+}
+
+/* ---------- 4 DOCS ---------- */
+var df={filled:0,done:false};var st={stage:"idle"};
+var FFIELDS=[["Product name","Demo Cable Tie 200mm (Pack of 100)"],["Item code","DEMO-CT-200"],["Category","Fasteners · Electrical"],["Pack size","100 pcs / pack"],["Origin","Sample country"],["Supplier","Demo Supplies Pte Ltd"]];
+function docsInit(){df={filled:0,done:false};st={stage:"idle"};$$("[data-seg]").forEach(function(b){b.classList.toggle("on",b.dataset.seg==="form")});$("#d-form").style.display="";$("#d-stamp").style.display="none";formRender();stampRender()}
+function formRender(){
+  var h='<b>Product submission form</b><div class="lead" style="margin:2px 0 0;font-size:13px">Source: product record in your system</div>';
+  FFIELDS.forEach(function(f,i){h+='<label>'+f[0]+'</label><div class="in '+(i<df.filled?'filled':'')+'">'+(i<df.filled?esc(f[1]):'')+'</div>'});
+  if(df.filled===0&&!df.done)h+='<button class="btn" data-a="f-fill">✨ Auto-fill from product record</button>';
+  else if(df.filled<FFIELDS.length)h+='<button class="btn" disabled><span class="spin"></span>Filling…</button>';
+  else if(!df.done)h+='<div class="why" style="color:#166534">All fields filled. A person reviews before it is submitted.</div><button class="btn ok" data-a="f-submit">✓ Review &amp; submit</button>';
+  else h+='<div class="banner ok" style="margin-top:12px">✓ Submitted after human check</div><button class="btn ghost" data-a="f-reset">↺ Replay</button>';
+  $("#d-form").innerHTML=h;
+}
+function formFill(){
+  var my=token;df.filled=1;formRender();
+  (function s(){later(function(){if(my!==token)return;if(df.filled<FFIELDS.length){df.filled++;formRender();s()}},330)})();
+}
+function stampRender(){
+  var s=st.stage,h='<b>Delivery order DO-DEMO-2210</b>'+
+  '<div class="doc"><h4>DELIVERY ORDER</h4>Demo Trading Pte Ltd → Sample Hardware Co<div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div>'+
+  (s==="stamped"?'<div class="stamp">DEMO CO.<br>APPROVED<br>★</div>':'<div class="sign">stamp here</div>')+'</div>';
+  if(s==="idle")h+='<button class="btn" data-a="s-appr">👍 Approve document</button><div class="why" style="color:#64748b">A person approves first.</div>';
+  else if(s==="appr")h+='<button class="btn ok" data-a="s-stamp">🔴 Stamp document</button>';
+  else h+='<div class="banner ok" style="margin-top:12px">✓ Stamped and filed · logged by demo.user</div><button class="btn ghost" data-a="s-reset">↺ Replay</button>';
+  $("#d-stamp").innerHTML=h;
+}
+
+/* ---------- 5 DELIVER ---------- */
+var DL=[
+ {i:"💬",t:"Client asks in chat",w:"c",wl:"Client",d:"A normal chat message. No forms, no tickets to file.",m:"“Can the statement also show the delivery date?”"},
+ {i:"📋",t:"A task is written",w:"a",wl:"AI + team",d:"The request becomes a tracked task with a clear definition of done. Nothing happens off the record.",m:"Task: add delivery date to statement\nDone when: column shows on every row"},
+ {i:"🛠",t:"AI builds it",w:"a",wl:"AI builder",d:"An AI builder makes the change on a separate branch and runs the checks that apply.",m:"branch: statement-delivery-date\nchecks: passing"},
+ {i:"🔍",t:"AI reviews it",w:"a",wl:"AI reviewer",d:"A separate AI reviewer checks the change against the agreed definition of done. It does not review its own work.",m:"Review: matches task ✓  no side effects ✓"},
+ {i:"✅",t:"A human approves and merges",w:"h",wl:"Human",d:"A person signs off. Nothing ships without that approval.",m:"Approved by: demo.reviewer"},
+ {i:"🌐",t:"It goes live",w:"a",wl:"Deploy",d:"Deployed with a quick health check, and an automatic roll-back if something looks wrong.",m:"deploy ✓  health check ✓"},
+ {i:"🤝",t:"Client confirms",w:"c",wl:"Client",d:"The client looks at the real result and says yes, or asks for the next tweak.",m:"“Looks good, thanks!”"}
+];
+var dl={cur:-1,playing:false};
+function deliverInit(){dl={cur:-1,playing:false,open:-1};dlRender()}
+function dlRender(){
+  $("#dl").innerHTML=DL.map(function(s,i){
+    var c=(i<dl.cur?"d":"")+(i===dl.cur?" cur":"")+(i===dl.open?" open":"");
+    return '<li class="'+c+'"><div class="n">'+(i<dl.cur||(i===dl.cur&&dl.fin)?"✓":s.i)+'</div><button class="t" data-a="dl-open" data-i="'+i+'"><b>'+(i+1)+'. '+s.t+'</b><span class="who '+s.w+'">'+s.wl+'</span><div class="det">'+s.d+'<div class="mini">'+esc(s.m).replace(/\n/g,"<br>")+'</div></div></button></li>';
+  }).join("");
+  $("#dl-done").style.display=dl.fin?"flex":"none";
+  var p=$("#dl-play");p.textContent=dl.playing?"…playing":(dl.fin?"↺ Play again":"▶ Play the whole flow");p.disabled=dl.playing;
+  p.style.display=dl.fin?"none":"";
+  var ex=$("#dl-again");if(ex)ex.remove();
+  if(dl.fin){$("#dl-done").insertAdjacentHTML("afterend",'<button class="btn ghost" id="dl-again" data-a="dl-play">↺ Play again</button>'+nextBtn("deliver").replace('class="btn ghost next"','class="btn next"'))}
+}
+function dlPlay(){
+  var my=token;dl={cur:-1,playing:true,open:-1};
+  $$("#dl-again,#v-deliver .next").forEach(function(e){e.remove()});
+  (function s(){
+    if(my!==token)return;
+    dl.cur++;
+    if(dl.cur>=DL.length){dl.cur=DL.length-1;dl.fin=true;dl.playing=false;dl.open=-1;dlRender();return}
+    dl.open=dl.cur;dlRender();
+    var li=$$("#dl li")[dl.cur];if(li&&li.scrollIntoView)li.scrollIntoView({block:"center",behavior:"smooth"});
+    later(s,1500);
+  })();
+}
+
+/* ---------- 6 CLOSE ---------- */
+var CS={"Orders":"Orders arriving by chat, email and spreadsheets, read by AI and confirmed by your team before they enter your system.","Invoices":"Invoices read and matched automatically, with a person approving anything unclear.","Reconciliation":"A daily statement built and sent on its own. Your team only handles the exceptions.","Documents":"Documents prepared, approved by a person, and stamped and filed without hand work.","Forms":"Repetitive forms filled from your own records, checked by a person before submitting.","Something else":"Tell us the workflow your team re-types every day. We will start there."};
+function closeInit(){$$("#c-chips .chip").forEach(function(c){c.classList.remove("sel")});$("#c-sum").innerHTML='<span style="color:#64748b">Pick one above to see what a pilot would look at.</span>'}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go],[data-a],[data-seg],#reset,.chip");if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.seg){$$("[data-seg]").forEach(function(b){b.classList.toggle("on",b===t)});$("#d-form").style.display=t.dataset.seg==="form"?"":"none";$("#d-stamp").style.display=t.dataset.seg==="stamp"?"":"none";return}
+  if(t.id==="reset"){ord.done=0;ord.idx=0;ord.erp=5531;go("home");return}
+  if(t.closest("#c-chips")){$$("#c-chips .chip").forEach(function(c){c.classList.toggle("sel",c===t)});$("#c-sum").innerHTML='<b>'+t.textContent+'</b><p style="margin:6px 0 0;color:#334155">'+CS[t.textContent]+'</p>';return}
+  var a=t.dataset.a;
+  if(a==="o-new")ordersNew();
+  else if(a==="o-pick"){ord.sel=+t.dataset.i;ordersRender()}
+  else if(a==="o-confirm")ordersConfirm();
+  else if(a==="r-gen"){rec.stage="work";reconRender()}
+  else if(a==="r-send"){rec.stage="sent";reconRender()}
+  else if(a==="b-next")botNext();
+  else if(a==="b-again")botInit();
+  else if(a==="f-fill")formFill();
+  else if(a==="f-submit"){df.done=true;formRender()}
+  else if(a==="f-reset"){df={filled:0,done:false};formRender()}
+  else if(a==="s-appr"){st.stage="appr";stampRender()}
+  else if(a==="s-stamp"){st.stage="stamped";stampRender()}
+  else if(a==="s-reset"){st.stage="idle";stampRender()}
+  else if(a==="dl-open"){if(dl.playing)return;var i=+t.dataset.i;dl.open=dl.open===i?-1:i;dl.cur=Math.max(dl.cur,-1);dlRender()}
+  else if(a==="dl-play")dlPlay();
+});
+$("#dl-play").addEventListener("click",dlPlay);
+var h=(location.hash||"").replace("#","");go(TITLES[h]?h:"home");
+window.addEventListener("hashchange",function(){var x=(location.hash||"").replace("#","");if(TITLES[x]&&!$("#v-"+x).classList.contains("on"))go(x)});
+})();
+</script>
+</body>
+</html>
