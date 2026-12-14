@@ -1,193 +1,192 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<link rel="icon" href="data:,">
-<title>How a request becomes live software · Delivery workflow</title>
-<style>
-:root{--bg:#f1f5f9;--ink:#0f172a;--mut:#64748b;--card:#fff;--line:#e2e8f0;--pri:#2563eb;--navy:#0f172a;--hum:#b45309;--humbg:#fef3c7;--ai:#6d28d9;--aibg:#ede9fe;--auto:#0369a1;--autobg:#e0f2fe;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inset-bottom));touch-action:manipulation}
-header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 18px 20px}
-header .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;font-weight:700}
-header h1{font-size:25px;line-height:1.2;margin:6px 0 8px}
-header p{margin:0;color:#cbd5e1;font-size:15px}
-.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
-.tag.h{background:var(--humbg);color:var(--hum)}.tag.a{background:var(--aibg);color:var(--ai)}.tag.m{background:var(--autobg);color:var(--auto)}
-main{padding:14px}
-.map{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 6px 6px;margin-bottom:6px}
-.map svg{width:100%;height:auto;display:block}
-.map .n{cursor:pointer}
-.hint{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 14px}
-.bar{display:flex;gap:8px;margin:0 0 12px}
-.bar button{flex:1;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink)}
-.stage{position:relative;padding-left:46px}
-.stage:before{content:"";position:absolute;left:19px;top:44px;bottom:-14px;width:3px;background:#cbd5e1}
-.stage:last-of-type:before{display:none}
-.num{position:absolute;left:0;top:6px;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:0;overflow:hidden}
-.card>button{width:100%;text-align:left;background:none;border:0;padding:14px 14px;min-height:64px;font:inherit;color:inherit;display:flex;gap:10px;align-items:center}
-.card .t{flex:1}.card .t b{display:block;font-size:17.5px}.card .t span{color:var(--mut);font-size:14px}
-.chev{font-size:22px;color:#94a3b8;transition:transform .2s}
-.stage.open .chev{transform:rotate(90deg)}
-.stage.open .card{border-color:var(--pri);box-shadow:0 0 0 3px #dbeafe}
-.body{display:none;padding:0 14px 14px;animation:f .25s ease}
-.stage.open .body{display:block}
-@keyframes f{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.body ul{margin:0 0 10px;padding-left:20px}.body li{margin:6px 0;font-size:15px}
-.who{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.prac{background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:10px;padding:10px 12px;font-size:14.5px}
-.prac b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--pri);margin-bottom:4px}
-.prac .ps{font-size:11.5px;background:var(--navy);color:#fff;border-radius:99px;padding:2px 9px;letter-spacing:0;text-transform:none}
-.pk{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:6px 12px;margin:0 0 10px}
-.pk div{padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;display:grid;grid-template-columns:78px 1fr;gap:8px}.pk div:last-child{border:0}
-.pk b{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
-.pass{margin:2px 0 14px 46px;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
-.pass i{font-style:normal;background:#e2e8f0;border-radius:99px;padding:3px 10px;font-weight:600;color:#334155}
-.pass:before{content:"↓";color:#94a3b8;font-size:16px}
-h2{font-size:21px;margin:26px 2px 4px}
-p.lead{margin:0 2px 12px;color:var(--mut);font-size:15px}
-.loop{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.loop b{display:block;font-size:15.5px;margin-bottom:6px}
-.flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;font-size:13px}
-.flow span{border-radius:8px;padding:4px 8px;background:#e2e8f0;font-weight:600}
-.flow span.x{background:var(--badbg);color:var(--bad)}.flow span.g{background:var(--okbg);color:var(--ok)}
-.flow em{font-style:normal;color:#94a3b8}
-.loop p{margin:0;font-size:14.5px;color:#334155}
-.rec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px}
-.rec div{padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}.rec div:last-child{border:0}
-.rec b{display:block;margin-bottom:1px}
-.pr{display:flex;flex-wrap:wrap;gap:8px}
-.pr span{background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.3}
-.pr small{display:block;font-weight:400;color:#cbd5e1;font-size:12.5px;margin-top:2px}
-footer{margin:22px 14px 0;text-align:center;color:#94a3b8;font-size:12.5px}
-</style>
-</head>
-<body>
-<header>
-  <div class="k">Delivery workflow</div>
-  <h1>How a request becomes live software</h1>
-  <p>The workflow behind a production system a trading company uses daily. Built and maintained by one person: AI does the typing, every step has a check, and a human decides where it counts.</p>
-  <div class="legend"><span class="tag h">Human decision</span><span class="tag a">AI agent</span><span class="tag m">Automation</span></div>
-</header>
-<main>
-  <div class="map" aria-label="Workflow map">
-    <svg viewBox="0 0 360 150" role="img" aria-label="Six stages with loop-backs">
-      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b91c1c"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"/></marker></defs>
-      <line x1="30" y1="42" x2="330" y2="42" stroke="#cbd5e1" stroke-width="3"/>
-      <g id="mapnodes"></g>
-      <path d="M205 62 C200 100 160 100 155 62" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
-      <text x="146" y="82" text-anchor="end" font-size="10.5" fill="#b91c1c" font-weight="700">FAIL → rework</text>
-      <path d="M270 62 C255 140 175 140 156 62" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
-      <text x="215" y="144" text-anchor="middle" font-size="10.5" fill="#b91c1c" font-weight="700">check fails → roll back → re-run</text>
-    </svg>
-  </div>
-  <div class="hint">Tap a stage to open it</div>
-  <div class="bar"><button id="all">Expand all</button><button id="none">Collapse all</button></div>
-  <div id="stages"></div>
-
-  <h2>When something goes wrong</h2>
-  <p class="lead">Nothing waits silently. Each failure has a defined way back.</p>
-  <div id="loops"></div>
-
-  <h2>What gets recorded and learned</h2>
-  <div class="rec" id="rec"></div>
-
-  <h2>Principles we run on</h2>
-  <p class="lead">Each one is visible somewhere in the stages above.</p>
-  <div class="pr" id="pr"></div>
-</main>
-<footer>Describes our delivery workflow. No client names or data are shown.</footer>
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the delivery system works — 7 diagrams</title><style>
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;color:#0f172a;background:#f1f5f9;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:0 10px 40px}
+.hero{background:#0f172a;color:#fff;padding:22px 16px 18px;border-radius:0 0 18px 18px;margin:0 -10px 14px}
+.hero .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.hero h1{font-size:25px;line-height:1.2;margin:6px 0 8px}
+.hero p{margin:0 0 12px;color:#cbd5e1;font-size:14.5px}.hero b{color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#1e293b;border-radius:12px;padding:10px}.stat .n{font-size:24px;font-weight:800;color:#fde68a}.stat .l{font-size:12px;color:#cbd5e1}
+.src{font-size:10.5px;color:#94a3b8;margin-top:8px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.ba div{border-radius:12px;padding:10px;font-size:12.5px}.ba .b{background:#3f1d1d;color:#fecaca}.ba .a{background:#123524;color:#bbf7d0}.ba h4{margin:0 0 4px;font-size:13px;color:#fff}
+.ba ol{margin:0;padding-left:16px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.toc a{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:6px 10px;font-size:12.5px;color:#0f172a;text-decoration:none;font-weight:600}
+.legend{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 12px}
+.legend b{width:100%;font-size:12.5px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:14px;height:14px;border-radius:4px;border:2px solid;display:inline-block}
+.sec{background:#fff;border-radius:16px;padding:14px 12px 12px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.sec .hd{display:flex;align-items:center;gap:8px}.badge{background:#0f172a;color:#fff;font-weight:800;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.zoom{font-size:10.5px;font-weight:700;color:#2563eb;background:#dbeafe;border-radius:6px;padding:2px 6px}
+.sec h2{font-size:19px;margin:8px 0 2px;line-height:1.25}.cap{font-size:13.5px;color:#334155;margin:0 0 8px}
+.tap{font-size:11px;color:#64748b;margin:0 0 4px}
+svg{width:100%;height:auto;display:block}
+svg .n{cursor:pointer;outline:none}svg .n:focus{outline:none}svg .n rect{transition:stroke-width .15s}svg .n.sel rect{stroke-width:3.5}
+.det{border-left:4px solid #2563eb;background:#f8fafc;border-radius:10px;padding:9px 11px;font-size:13px;margin-top:8px;min-height:44px}
+.det b{display:block;font-size:14px;margin-bottom:2px}.det p{margin:0}
+.kp{margin:10px 0 0;padding-left:18px;font-size:13px}.kp li{margin:3px 0}
+.foot{font-size:11.5px;color:#64748b;text-align:center;padding:8px 6px}
+body.poster{background:#fff}body.poster .wrap{max-width:1080px;padding:0}body.poster .hero,body.poster .toc,body.poster .legend.top,body.poster .foot,body.poster .tap,body.poster .det{display:none}
+body.poster .sec{box-shadow:none;border-radius:0;margin:0;padding:48px 48px 40px}body.poster .sec h2{font-size:52px}body.poster .cap{font-size:30px}body.poster .badge{width:64px;height:64px;font-size:34px;border-radius:14px}body.poster .zoom{font-size:22px;padding:4px 12px}
+body.poster .kp{font-size:28px;padding-left:36px;margin-top:24px}body.poster .legend.pl{display:flex;font-size:24px;padding:16px 0 0;gap:10px 26px}body.poster .legend.pl i{width:26px;height:26px}body.poster .legend.pl b{font-size:24px}
+.legend.pl{display:none}
+.pfoot{display:none}body.poster .pfoot{display:block;font-size:22px;color:#64748b;margin-top:22px;border-top:2px solid #e2e8f0;padding-top:14px}
+</style></head><body><div class="wrap">
+<header class="hero"><div class="kick">System diagrams · real, not a mock-up</div><h1>One owner + an AI team that ships changes to a live business — each one proven in production.</h1><p>Requests come in through chat, become <b>frozen tickets</b>, are built and <b>reviewed by two different AIs</b>, pass <b>seven gates</b>, and close only with <b>proof from the live system</b>.</p>
+<div class="stats"><div class="stat"><div class="n">201</div><div class="l">changes merged in one week</div></div><div class="stat"><div class="n">111</div><div class="l">tickets closed with production proof</div></div><div class="stat"><div class="n">2</div><div class="l">AI vendors must agree on every change</div></div><div class="stat"><div class="n">6</div><div class="l">live systems the client team uses daily</div></div></div>
+<div class="src">Counts from the ticket board and code history, 7–13 Dec 2026.</div>
+<div class="ba"><div class="b"><h4>Before</h4><ol><li>Ask a developer in chat</li><li>Wait and chase</li><li>“Is it live yet?” — nobody is sure</li></ol></div><div class="a"><h4>After</h4><ol><li>Ask in plain words, in chat</li><li>Try it in a <b>test area</b></li><li>Goes live <b>only with proof</b>; a daily brief says what changed</li></ol></div></div></header>
+<nav class="toc"><a href="#s-a">A · System map</a><a href="#s-b">B · One real request, end to end</a><a href="#s-c">C · Model broker</a><a href="#s-d">D · The bot team</a><a href="#s-e">E · Gates, safety and rollback</a><a href="#s-f">F · Usage, cost and daily reporting</a><a href="#s-g">G · What runs where</a></nav>
+<div class="legend top"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div>
+<section class="sec" id="s-a"><div class="hd"><div class="badge">A</div><span class="zoom">Level 1 · whole system</span></div><h2>System map</h2><p class="cap">Who talks to whom, and where a request goes — on one screen.</p><p class="tap">Tap any box for details.</p><div id="svg-a"></div><div class="det" id="det-a"><p>Tap a box above.</p></div><ul class="kp"><li>Client and owner each talk to <b>one AI bot</b>; nobody chases a developer.</li><li>Every request becomes a <b>frozen ticket</b> before any code is written.</li><li>The <b>Runner</b> (plain code, not a chatbot) decides merge and deploy.</li><li>Monitors feed back into <b>model choice</b> and <b>daily briefs</b>.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">A · System map — System Diagrams</div></section>
+<section class="sec" id="s-b"><div class="hd"><div class="badge">B</div><span class="zoom">Zoom: a single ticket</span></div><h2>One real request, end to end</h2><p class="cap">A real client request from 13–14 Dec 2026 (SGT), including what went wrong.</p><p class="tap">Tap any box for details.</p><div id="svg-b"></div><div class="det" id="det-b"><p>Tap a box above.</p></div><ul class="kp"><li>Owner's “go” at <b>18:25</b> → <b>verified 08:59</b> next morning.</li><li><b>1 review fail</b> and <b>2 blocked deploys</b> — production was never touched while things were wrong.</li><li>The failure was fixed <b>at the rule</b> (the release recipe), so it can't repeat.</li><li>Closed only with <b>3 proofs</b>: tests, a real screen, a live check.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">B · One real request, end to end — System Diagrams</div></section>
+<section class="sec" id="s-c"><div class="hd"><div class="badge">C</div><span class="zoom">Zoom: “which model?”</span></div><h2>Model broker</h2><p class="cap">Which AI does which job — and why the reviewer is always from another company.</p><p class="tap">Tap any box for details.</p><div id="svg-c"></div><div class="det" id="det-c"><p>Tap a box above.</p></div><ul class="kp"><li>Several AI subscriptions act as <b>one pool</b> with rules.</li><li><b>Cheap models do volume</b>; the strongest model does the hard and sensitive parts.</li><li>Reviewer is <b>never the builder's vendor</b>.</li><li>A quota <b>reserve</b> is kept for the owner and the bots; work keeps going when one runs out.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">C · Model broker — System Diagrams</div></section>
+<section class="sec" id="s-d"><div class="hd"><div class="badge">D</div><span class="zoom">Zoom: roles and handoffs</span></div><h2>The bot team</h2><p class="cap">Each bot has one job and one handoff — like a small team with a ticket board.</p><p class="tap">Tap any box for details.</p><div id="svg-d"></div><div class="det" id="det-d"><p>Tap a box above.</p></div><ul class="kp"><li>Separate bots for <b>client chat</b>, <b>project management</b>, <b>packets</b> and <b>research</b>.</li><li>An <b>engineering owner</b> agent runs every 30 min; an <b>advisor</b> checks it daily.</li><li>A <b>checker</b> logs in with test accounts at 08:00 and 20:00.</li><li>What must never improvise — review, merge, deploy — is <b>code</b>, not a bot.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">D · The bot team — System Diagrams</div></section>
+<section class="sec" id="s-e"><div class="hd"><div class="badge">E</div><span class="zoom">Zoom: the Runner</span></div><h2>Gates, safety and rollback</h2><p class="cap">Seven gates between a request and “verified”, plus rules that are always on.</p><p class="tap">Tap any box for details.</p><div id="svg-e"></div><div class="det" id="det-e"><p>Tap a box above.</p></div><ul class="kp"><li>Nothing is built until the ticket is <b>frozen</b>.</li><li>Tests, <b>other-vendor review</b> and a <b>risk tier</b> before merge.</li><li>Database changes and new secrets <b>always stop for a human</b>.</li><li>Post-deploy check with <b>auto rollback</b>; money, sends and keys stay <b>owner-only</b>.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">E · Gates, safety and rollback — System Diagrams</div></section>
+<section class="sec" id="s-f"><div class="hd"><div class="badge">F</div><span class="zoom">Zoom: monitors</span></div><h2>Usage, cost and daily reporting</h2><p class="cap">What is measured, what reacts to it, and who gets told.</p><p class="tap">Tap any box for details.</p><div id="svg-f"></div><div class="det" id="det-f"><p>Tap a box above.</p></div><ul class="kp"><li>Usage read <b>every 30 min</b>, machines every <b>15 min</b>.</li><li><b>Breakers</b> trip on waste or over-pace spend — silent otherwise.</li><li>Briefs at <b>09:00 and 21:00</b>, user-style checks at <b>08:00 and 20:00</b>, monthly reviews.</li><li>One live dashboard is <b>being built</b>; amounts and keys never appear in reports.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">F · Usage, cost and daily reporting — System Diagrams</div></section>
+<section class="sec" id="s-g"><div class="hd"><div class="badge">G</div><span class="zoom">Level 2 · infrastructure</span></div><h2>What runs where</h2><p class="cap">Which machine does what — and what is still planned.</p><p class="tap">Tap any box for details.</p><div id="svg-g"></div><div class="det" id="det-g"><p>Tap a box above.</p></div><ul class="kp"><li>Bots run in a <b>cloud workspace</b>; the engine runs on a <b>home Linux PC</b>.</li><li>Production commands go through a separate <b>release relay</b>.</li><li>Machines are linked by a <b>private network</b> and watched every 15 min.</li><li><b>Planned:</b> move the engine to an always-on PC.</li></ul><div class="legend pl"><b>How to read the diagrams</b><span><i style="border-color:#F59E0B;background:#FEF3C7"></i>People</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>AI bots &amp; agents</span><span><i style="border-color:#2563EB;background:#DBEAFE"></i>Engine (code)</span><span><i style="border-color:#DC2626;background:#FEE2E2"></i>Gates &amp; safety</span><span><i style="border-color:#059669;background:#D1FAE5"></i>Live / done</span><span><i style="border-color:#475569;background:#E2E8F0"></i>Records &amp; monitors</span><span><i style="border-color:#2563EB;border-style:dashed;background:#fff"></i>Planned / building</span></div><div class="pfoot">G · What runs where — System Diagrams</div></section>
+<div class="foot">All facts come from the system's own tickets, configs and run logs. Keys, addresses and amounts are masked.</div></div>
 <script>
-(function(){
-var P=function(t,ps){return {t:t,ps:ps||""}};
-var STAGES=[
- {n:1,title:"Gather",sum:"The client asks in their own words",
-  who:[["h","Client team"],["a","Chat assistant"],["a","AI project manager"]],
-  lines:["The client's team asks in chat, or sends a screenshot. We keep their exact words and the time.","A short intake asks five things: what hurts today, who uses it, what \"done\" looks like, what must not change, and by when.","It becomes one ticket. The AI project manager sorts it: answer it, small change, bigger bet, or a decision for the owner (money, deleting data, access keys, rules the client sees)."],
-  prac:P("Ask once, then start. Reversible work never waits for a person; only money, deletion, keys and client-facing sends stop for a human.","Never block on the human"),
-  pass:"Ticket with the client's words"},
- {n:2,title:"Freeze",sum:"Write it as a packet, then lock it",
-  who:[["a","AI planner"],["a","AI project manager"]],
-  packet:[["Source","The client's words, verbatim"],["Scope","One bounded deliverable"],["Done test","A runnable check for each item. Example: the client's user finishes the task alone, in at most a few clicks"],["Tests","Planned failing tests, capped at five per packet"],["Limits","What must not be touched; who we wait on"]],
-  lines:["Too big? It is split until each piece can be checked on its own.","The packet is staged with a fingerprint (SHA-256) and a freeze note on the ticket. After the project manager checks the fingerprint, the ticket gets the label \`ready\`.","Only \`ready\` schedules work. Labels like hold and needs-input keep a ticket parked."],
-  prac:P("Define \"done\" as a check you can run before any code is written, and cut work into small units that each end in a check.","Prove it works · Sequence verifiable units"),
-  pass:"Frozen packet + ready label"},
- {n:3,title:"Runner",sum:"An AI builder runs the packet",
-  who:[["m","Runner (scheduler)"],["a","AI builder"]],
-  lines:["The Runner sees \`ready\`, checks the target has a test command (so no effort is wasted), and claims the ticket.","A fresh builder session starts in its own isolated copy of the code. One packet per session, so parallel jobs never collide.","Fast, cheap models write. The strongest model takes the hard, money, security and client-facing changes.","The builder opens a pull request, runs the same test gate, and writes down what it did, in order. It cannot merge, review or deploy."],
-  prac:P("The builder never grades its own work. Packets flagged for it run with a pinned copy of pstack's poteto-mode.","pstack · Model tiers"),
-  pass:"Pull request linked to the packet"},
- {n:4,title:"Review gate",sum:"A different AI checks it against \"done\"",
-  who:[["a","AI reviewer (other vendor)"],["m","Test gate"]],
-  lines:["The reviewer is a different AI vendor from the builder. It checks the change against the packet's definition of done.","The Runner runs its own test gate, base against new version. Only new failures block. \"Tests pass\" from the builder is not taken on trust.","A PASS counts for the exact version reviewed. A new commit means a new review.","Risk decides who merges: docs and tests merge after the gate; production, money, security and client sends need the owner's own words."],
-  prac:P("Check the real output, not a proxy. Reviewer and builder are always different parties.","Prove it works"),
-  pass:"PASS on the exact version"},
- {n:5,title:"Merge and deploy",sum:"Shipped by the pipeline, not by hand",
-  who:[["m","Runner"],["m","Post-deploy check"]],
-  lines:["On PASS the Runner merges (never force, never an admin override) and deploys through that system's own path.","Right after, a check opens the real pages with a test account. If it fails, the deploy rolls back automatically.","\"Verified\" needs three proofs: the packet's readbacks, the system's own verification check, and the running version containing the merge."],
-  prac:P("Deploys run in the pipeline with a check and a rollback. Done means evidence a second party checked, never \"merged\".","Prove it works"),
-  pass:"Live and verified"},
- {n:6,title:"Client confirms",sum:"They see it on their own screen",
-  who:[["h","Client team"],["h","Person in charge"]],
-  lines:["Before they see it, we walk their route ourselves with a non-admin test account: screenshot, click count and minutes. Target: one task, at most 3 clicks, done within 2 minutes.","We never ask the client to test for us. When it is live, their team confirms on their own screen.","Anything sent to the client is sent by a person, after seeing the fix live. Often the same day or the next.","The ticket closes with the evidence chain linked."],
-  prac:P("A human reviews the finished result, not the code.")}
-];
-var LOOPS=[
- {t:"Review says FAIL",f:[["Review","x"],["Rework","" ],["Review","g"]],p:"A new builder session gets the exact findings for that pull request only, then it is reviewed again on the new version. Rework attempts are limited."},
- {t:"Tests go red",f:[["Gate","x"],["One repair","" ],["Gate","g"]],p:"The builder is resumed once with the exact failing test names. A second red fails the run and sends it down the blocked path below."},
- {t:"Deploy check fails",f:[["Check","x"],["Roll back",""],["Blocked","" ],["Re-run","g"]],p:"The previous version is restored automatically and the ticket is marked blocked with the reason. Repeated identical failures stop instead of looping."},
- {t:"Anything blocked",f:[["Blocked","x"],["Disposition",""],["Retry / re-plan / repair","g"]],p:"Every blocked ticket gets a decision on the next pass: retry review, retry build, re-plan, retry deploy, repair, wait for the owner, or stop. Retries are capped at two, then it goes to repair. Never just \"waiting\"."},
- {t:"Same failure twice",f:[["Same failure","x"],["Park ticket",""],["Fix the cause","g"]],p:"Only that ticket is parked. A diagnosis session fixes the cause for the whole class, and every other ticket keeps moving."},
- {t:"Machine shuts down mid-job",f:[["Interrupted","x"],["Back to ready","g"]],p:"Nothing in flight is killed on restart. An interrupted job returns to the queue and does not count as a failure."},
- {t:"A rule blocks client work twice",f:[["Rule blocks","x"],["Delete the rule","g"]],p:"If the same gate stops a client ticket a second time, the gate is removed that day. Gates for money, client sends and deleting data stay."}
-];
-var REC=[
- ["The ticket carries the trail","A live status note with the last steps, the pull request with its test self-check, a receipt of what was done and why, and the evidence links."],
- ["Every run is logged","Model, tokens, time and result for each finished job, plus a daily pipeline summary and a status board rewritten after every event."],
- ["Corrections become checks","If a rule can be enforced by code, it lives in code: a pull request must link its packet, and a report cannot claim \"deployed\" without evidence. Prose is only for what code cannot check."],
- ["Change by editing and deleting","Each process change must leave the rules or code the same size or smaller."],
- ["Practices are tracked with proof","Each working practice is marked not done, written, run once, or running and verified. It counts only after one real run checked by someone other than its author."]
-];
-var PR=[
- ["Define done first","a check you can run"],["Small units","each ends in a check"],["Builder ≠ reviewer","different vendors"],["Cheap writes, strongest decides","by difficulty"],
- ["Evidence over claims","real output, second party"],["Deploy in the pipeline","check + rollback"],["Don't block on people","reversible work proceeds"],["Fix the class, not the case","one cause, all tickets"],
- ["Lessons go into code","not into longer prose"],["Change by deleting","process only gets smaller"]
-];
-var tagN={h:"h",a:"a",m:"m"};
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function code(s){return esc(s).replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>")}
-var el=document.getElementById("stages"),h="";
-STAGES.forEach(function(s,i){
-  h+='<section class="stage" id="s'+s.n+'"><div class="num">'+s.n+'</div><div class="card"><button aria-expanded="false"><div class="t"><b>'+s.title+'</b><span>'+s.sum+'</span></div><i class="chev">›</i></button><div class="body">';
-  h+='<div class="who">'+s.who.map(function(w){return '<span class="tag '+tagN[w[0]]+'">'+w[1]+'</span>'}).join("")+'</div>';
-  if(s.packet)h+='<div class="pk">'+s.packet.map(function(r){return '<div><b>'+r[0]+'</b> '+esc(r[1])+'</div>'}).join("")+'</div>';
-  h+='<ul>'+s.lines.map(function(l){return '<li>'+code(l)+'</li>'}).join("")+'</ul>';
-  h+='<div class="prac"><b>Practice behind it'+(s.prac.ps?s.prac.ps.split(" · ").map(function(x){return '<span class="ps">'+esc(x)+'</span>'}).join(""):'')+'</b>'+esc(s.prac.t)+'</div>';
-  h+='</div></div></section>';
-  if(s.pass)h+='<div class="pass"><i>'+esc(s.pass)+'</i></div>';
-});
-el.innerHTML=h;
-el.addEventListener("click",function(e){var b=e.target.closest(".card>button");if(!b)return;toggle(b.closest(".stage"))});
-function toggle(st,force){var o=force===undefined?!st.classList.contains("open"):force;st.classList.toggle("open",o);st.querySelector("button").setAttribute("aria-expanded",o)}
-document.getElementById("all").onclick=function(){[].forEach.call(document.querySelectorAll(".stage"),function(s){toggle(s,true)})};
-document.getElementById("none").onclick=function(){[].forEach.call(document.querySelectorAll(".stage"),function(s){toggle(s,false)})};
-// map nodes
-var names=["Gather","Freeze","Runner","Review","Ship","Confirm"],mn="";
-names.forEach(function(n,i){var x=30+60*i;mn+='<g class="n" data-s="'+(i+1)+'"><circle cx="'+x+'" cy="42" r="17" fill="#0f172a"/><text x="'+x+'" y="48" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">'+(i+1)+'</text><text x="'+x+'" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">'+n+'</text></g>'});
-document.getElementById("mapnodes").innerHTML=mn;
-document.getElementById("mapnodes").addEventListener("click",function(e){var g=e.target.closest(".n");if(g)openStage(+g.dataset.s)});
-function openStage(n){var s=document.getElementById("s"+n);toggle(s,true);s.scrollIntoView({behavior:"smooth",block:"start"});try{history.replaceState(null,"","#s"+n)}catch(x){}}
-// loops
-document.getElementById("loops").innerHTML=LOOPS.map(function(l){return '<div class="loop"><b>'+esc(l.t)+'</b><div class="flow">'+l.f.map(function(x,i){return (i?'<em>→</em>':'')+'<span class="'+x[1]+'">'+esc(x[0])+'</span>'}).join("")+'</div><p>'+esc(l.p)+'</p></div>'}).join("");
-document.getElementById("rec").innerHTML=REC.map(function(r){return '<div><b>'+esc(r[0])+'</b>'+esc(r[1])+'</div>'}).join("");
-document.getElementById("pr").innerHTML=PR.map(function(p){return '<span>'+esc(p[0])+'<small>'+esc(p[1])+'</small></span>'}).join("");
-var m=(location.hash||"").match(/^#s([1-6])$/);if(m){toggle(document.getElementById("s"+m[1]),true)}
-})();
-</script>
-</body>
-</html>
+var COL={p:["#F59E0B","#FEF3C7"],a:["#7C3AED","#EDE9FE"],e:["#2563EB","#DBEAFE"],g:["#DC2626","#FEE2E2"],l:["#059669","#D1FAE5"],r:["#475569","#E2E8F0"]};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function mid(a){return [a.x+a.w/2,a.y+a.h/2]}
+function ends(a,b){var ox1=Math.max(a.x,b.x),ox2=Math.min(a.x+a.w,b.x+b.w),oy1=Math.max(a.y,b.y),oy2=Math.min(a.y+a.h,b.y+b.h);
+ if(b.y>=a.y+a.h-1){if(ox2-ox1>10){var x=(ox1+ox2)/2;return [[x,a.y+a.h],[x,b.y]]}return [[a.x+a.w/2,a.y+a.h],[b.x+b.w/2,b.y]]}
+ if(a.y>=b.y+b.h-1){if(ox2-ox1>10){var x2=(ox1+ox2)/2;return [[x2,a.y],[x2,b.y+b.h]]}return [[a.x+a.w/2,a.y],[b.x+b.w/2,b.y+b.h]]}
+ var y=(oy2-oy1>6)?(oy1+oy2)/2:mid(a)[1];if(b.x>=a.x+a.w-1)return [[a.x+a.w,y],[b.x,y]];return [[a.x,y],[b.x+b.w,y]]}
+function draw(id,spec){var N={},s='<svg viewBox="0 0 360 '+spec.h+'" role="img" aria-label="'+esc(spec.title)+'"><defs><marker id="m'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>';
+ (spec.zones||[]).forEach(function(z){s+='<rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" rx="14" fill="'+(z.f||"#f8fafc")+'" stroke="'+(z.s||"#94a3b8")+'" stroke-width="1.5" '+(z.dash?'stroke-dasharray="6 4"':'')+'/><text x="'+(z.x+10)+'" y="'+(z.y+15)+'" font-size="10.5" font-weight="800" fill="'+(z.s||"#475569")+'">'+esc(z.t)+'</text>'});
+ spec.nodes.forEach(function(n){N[n.id]=n});
+ (spec.edges||[]).forEach(function(e){var p=e.pts||ends(N[e.a],N[e.b]);var d="M"+p.map(function(q){return q[0]+" "+q[1]}).join(" L");
+  s+='<path d="'+d+'" fill="none" stroke="#334155" stroke-width="1.6" '+(e.dash?'stroke-dasharray="5 4"':'')+' marker-end="url(#m'+id+')" '+(e.both?'marker-start="url(#m'+id+')"':'')+'/>';
+  if(e.l){var k=Math.floor((p.length-1)/2),mx=(p[k][0]+p[k+1][0])/2+(e.dx||0),my=(p[k][1]+p[k+1][1])/2+(e.dy||0),w=e.l.length*5.1+10;
+   s+='<rect x="'+(mx-w/2)+'" y="'+(my-8)+'" width="'+w+'" height="15" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="'+mx+'" y="'+(my+3.5)+'" font-size="9.5" text-anchor="middle" fill="#334155" font-weight="600">'+esc(e.l)+'</text>'}});
+ spec.nodes.forEach(function(n){var c=COL[n.c],cx=n.x+n.w/2,sub=n.s?(Array.isArray(n.s)?n.s:[n.s]):[],tl=Array.isArray(n.t)?n.t:[n.t];var lines=tl.length+sub.length;var y0=n.y+n.h/2-(tl.length*14+sub.length*12)/2+11;
+  s+='<g class="n" data-id="'+n.id+'" tabindex="0"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="10" fill="'+c[1]+'" stroke="'+c[0]+'" stroke-width="2" '+(n.dash?'stroke-dasharray="6 4"':'')+'/>';
+  tl.forEach(function(t,i){s+='<text x="'+cx+'" y="'+(y0+i*14)+'" font-size="'+(n.fs||12)+'" font-weight="800" text-anchor="middle" fill="#0f172a">'+esc(t)+'</text>'});
+  sub.forEach(function(t,i){s+='<text x="'+cx+'" y="'+(y0+tl.length*14+i*12)+'" font-size="9.5" text-anchor="middle" fill="#334155">'+esc(t)+'</text>'});
+  if(n.tag){s+='<text x="'+(n.x+n.w-6)+'" y="'+(n.y-3)+'" font-size="8.5" text-anchor="end" font-weight="800" fill="'+c[0]+'">'+esc(n.tag)+'</text>'}
+  s+='</g>'});
+ s+='</svg>';var box=document.getElementById("svg-"+id);box.innerHTML=s;
+ var det=document.getElementById("det-"+id);
+ box.querySelectorAll(".n").forEach(function(g){function show(){box.querySelectorAll(".n").forEach(function(x){x.classList.remove("sel")});g.classList.add("sel");var n=N[g.getAttribute("data-id")];det.style.borderLeftColor=COL[n.c][0];det.innerHTML="<b>"+esc(Array.isArray(n.t)?n.t.join(" "):n.t)+"</b><p>"+n.d+"</p>"}
+  g.addEventListener("click",show);g.addEventListener("keydown",function(ev){if(ev.key==="Enter")show()})})}
+
+var D={};
+D.a={title:"System map",h:540,nodes:[
+{id:"cl",x:10,y:10,w:160,h:48,c:"p",t:"Client team",s:"asks in their work chat",d:"The client's operations lead and staff ask for changes in plain words, with screenshots or forwarded chat threads. Business rules (who sees cost, how shipping is charged, page layout) are the client's own call."},
+{id:"du",x:190,y:10,w:160,h:48,c:"p",t:"Owner",s:"decides money · keys · sends",d:"Talks to one bot only. Decides only: money, deleting data, keys only he holds, anything sent to the client, security and permissions. At most 3 decisions a day, each with a recommendation."},
+{id:"bz",x:10,y:100,w:160,h:50,c:"a",t:"Client-chat bot",s:"turns chat into a request",d:"An AI assistant the client's ops lead chats with directly. It can open a change into a <b>test area</b> under his own account, or write a ticket for engineering. It never messages the client's customers."},
+{id:"pm",x:190,y:100,w:160,h:50,c:"a",t:"Project-manager bot",s:"the owner's only contact",d:"Keeps the owner's decision list, dispatches work, nudges engineering every 30 min and escalates after 2 h, and sends briefs at 09:00 and 21:00. It never writes code, reviews, merges or deploys."},
+{id:"tk",x:10,y:192,w:340,h:46,c:"r",t:"Ticket board — frozen packets",s:"goal · definition of done · out of scope · production check",d:"Every piece of work is a ticket. It is <b>frozen</b> only when it has a one-line goal, a done-test, what is out of scope, and how production will be checked."},
+{id:"rt",x:10,y:280,w:160,h:52,c:"a",t:"Engineering owner",s:"AI coding agent on home PC",d:"The engineering owner runs every 30 min: picks up ready tickets, splits big ones, starts build sessions, and opens repair tickets when a rule or recipe is wrong."},
+{id:"mb",x:190,y:280,w:160,h:52,c:"e",t:"Model broker",s:"picks the model per job",d:"Reads every AI subscription's remaining quota every 30 min and chooses which model builds, which reviews and which writes docs. See diagram C."},
+{id:"rn",x:10,y:372,w:340,h:48,c:"e",t:"Runner",s:"review · test gate · merge · deploy · verify",d:"A script, not a chatbot. It sends each change to an AI reviewer from a <b>different vendor</b>, runs the test gate, merges by risk tier, deploys with a recipe, checks production and closes the ticket only with proof. See diagram E."},
+{id:"lv",x:10,y:462,w:220,h:66,c:"l",t:"Live business systems",s:["orders → ERP · gift packs · stamping","portal · submission forms · chat bot"],d:"Systems the client's team uses daily: multi-channel orders flowing into the ERP (about 60,000 a month), daily reconciliation, gift packs, document stamping, a single-login portal, product-submission forms, and a work-chat bot that pushes updates into the client's groups."},
+{id:"mo",x:240,y:462,w:110,h:66,c:"r",t:["Monitors &","records"],s:"usage · cost · health",d:"Usage, cost and machine-health collectors run every 15–60 min. Results go to the model broker, to breakers, and to daily briefs. See diagram F."}],
+edges:[{a:"cl",b:"bz",l:"asks"},{a:"du",b:"pm",l:"only contact",both:1},{a:"bz",b:"tk",l:"request"},{a:"pm",b:"tk",l:"freezes"},{a:"tk",b:"rt",l:"picks up"},{a:"rt",b:"mb",l:"which model?",dy:-31},{a:"rt",b:"rn",l:"hands off change"},{a:"rn",b:"lv",l:"deploy + check",dx:-40},{a:"lv",b:"mo",l:"readings",dy:-52},{pts:[[350,480],[356,480],[356,125],[350,125]],l:"briefs",dx:-22,dy:48}]};
+
+var T=[
+["p","13 Dec 18:25 · Owner says “go”","Client needs a page to upload brand licences with expiry dates","The client's ops lead asked for a simple upload page for brand qualification documents. The owner approved it. The frozen ticket's done-test: the client's own account uploads a licence with an expiry date in 3 clicks and under 2 minutes; failures explain themselves in plain words."],
+["g","14 Dec 04:18 · Safety gate stops production","DB migration + new setting found → humans first","The first half (the upload page) merged, but the release check refused to put it into production: it contained a database migration and a new environment setting. Those are never applied automatically. Production was not touched."],
+["a","04:24 · Engineering owner splits the work","the portal half becomes its own ticket","Instead of waiting, the engineering owner split the portal part (adding the new role in the user dialog) into its own ticket so it could ship safely on its own."],
+["e","04:29 · Handoff to the Runner","built by model #1 (GPT · Codex)","The build session finished and handed the change to the Runner for review, merge, deploy and check."],
+["g","04:50 · Review FAIL → rework 1 of 2","reviewer from a different vendor (Grok)","An AI reviewer from a different company than the builder read the change in a read-only copy and failed it. The ticket went back for rework, at most 2 rounds before the engineering owner steps in."],
+["e","05:08 · Rework done","fix built by a low-cost model (DeepSeek)","The model broker routed the rework to a cheap, fast model. Back to review."],
+["l","05:15 · Review PASS → merged","risk tier T2 decides auto-merge","Second review passed. The change's risk tier allowed automatic merge."],
+["g","05:20 · Deploy failed — not retried blindly","release recipe didn’t know 2 new files","The release recipe only allows known files. Two new files were not on its list, so it refused. Code merged, production unchanged."],
+["a","05:25 · Repair ticket for the recipe","fix the class, not just this case · closed 06:33","The engineering owner opened a separate ticket to fix the recipe itself, so the same kind of failure can't happen again for any future change."],
+["g","05:58 · Retry blocked again","recipe fix not live yet","The retry hit the same wall because the recipe fix had not been released yet. Still no production change."],
+["l","06:23 · Deployed","from the release relay in 2 min 30 s","After the recipe fix went live, the deploy ran from the release relay machine: 6 production commands, 2 min 30 s."],
+["r","06:29 · Proof 1: tests","1,135 automated tests passed","Read-back 1: merged version, test run link, 1,135 passed."],
+["r","08:50 · Proof 2: real screen","test account shows the new role · screenshots","Read-back 2: a test account in the portal went from [business] to [business, licence upload], with before/after screenshots. No real person's account was changed."],
+["l","08:59 · Proof 3 → VERIFIED","production check passed · closed 09:08 with evidence","The Runner read the live production version, confirmed it contains this change, and closed the ticket with the full evidence chain."]];
+D.b={title:"One real request",h:14*56+10,nodes:T.map(function(t,i){return {id:"t"+i,x:10,y:10+i*56,w:340,h:42,c:t[0],t:t[1],s:t[3]?t[2]:t[2],d:t[3],fs:11.5}}),edges:T.slice(1).map(function(t,i){return {a:"t"+i,b:"t"+(i+1)}})};
+
+D.c={title:"Model broker",h:470,nodes:[
+{id:"j1",x:10,y:30,w:110,h:44,c:"r",t:"Docs & read-back",d:"Writing docs and reading results back. Order: fast DeepSeek (via Ark) → Codex (GPT) → Claude → metered DeepSeek."},
+{id:"j2",x:10,y:90,w:110,h:44,c:"r",t:"Build",d:"Normal builds. Order: Codex (GPT) → Claude → metered DeepSeek, paced against each subscription's weekly spend line."},
+{id:"j3",x:10,y:150,w:110,h:44,c:"r",t:["Hard build","& rework"],d:"Hardest changes, rules, security, customer-facing text and judgement go to Claude; rework follows the build order and pace."},
+{id:"j4",x:10,y:210,w:110,h:44,c:"g",t:"Review",d:"Review order: Grok → DeepSeek → Claude → Gemini, always skipping the builder's own vendor. A Claude build is never reviewed by Claude."},
+{id:"br",x:135,y:30,w:90,h:224,c:"e",t:["Model","broker"],s:["reads quota","every 30 min","","OK · STALE","UNREADABLE"],d:"A collector writes every subscription's usage every 30 min. The broker reads it, skips models that are out of quota, keeps a <b>reserve</b> for the owner's own chat and the bots, and picks the next model in each job's order."},
+{id:"x1",x:240,y:20,w:110,h:34,c:"a",t:"DeepSeek via Ark",s:"fast, cheap",d:"Fast, low-cost writer for docs and read-backs."},
+{id:"x2",x:240,y:62,w:110,h:34,c:"a",t:"Codex (GPT)",s:"main builder",d:"Main builder for normal changes."},
+{id:"x3",x:240,y:104,w:110,h:34,c:"a",t:"Claude",s:"hard + judgement",d:"Hardest changes, rules, security, client-facing text, judgement. Also the engineering owner."},
+{id:"x4",x:240,y:146,w:110,h:34,c:"a",t:"Grok",s:"first reviewer",d:"First choice reviewer — a different vendor from the usual builders."},
+{id:"x5",x:240,y:188,w:110,h:34,c:"a",t:"Gemini",s:"backup reviewer",d:"Last reviewer in the review order."},
+{id:"x6",x:240,y:230,w:110,h:34,c:"a",t:"DeepSeek metered",s:"pay-per-use, last",d:"Every known subscription goes before metered DeepSeek."},
+{id:"rule",x:10,y:290,w:340,h:62,c:"g",t:"Rule: reviewer ≠ builder's vendor",s:["two AIs from different companies must agree","before anything merges"],d:"Different vendors have different blind spots. Using a second company's model as reviewer catches mistakes the builder's own model would wave through."},
+{id:"why",x:10,y:368,w:340,h:88,c:"r",t:"Why a broker, not one model",s:["cheap models do the volume, strong models do the hard parts","no job stops when one subscription runs out","quota for the owner’s own chat is never spent by robots"],d:"The broker turns five subscriptions into one pool with rules, so work continues when any single quota runs out."}],
+edges:[{a:"j1",b:"br"},{a:"j2",b:"br"},{a:"j3",b:"br"},{a:"j4",b:"br"},{a:"br",b:"x1"},{a:"br",b:"x2"},{a:"br",b:"x3"},{a:"br",b:"x4"},{a:"br",b:"x5"},{a:"br",b:"x6"}]};
+
+D.d={title:"Bot team",h:540,nodes:[
+{id:"cl",x:10,y:10,w:100,h:46,c:"p",t:"Client",s:"ops lead",d:"Chats in plain words; can try changes in test areas himself."},
+{id:"du",x:125,y:10,w:110,h:46,c:"p",t:"Owner",s:"one chat only",d:"Talks only to the project-manager bot."},
+{id:"rs",x:250,y:10,w:100,h:46,c:"a",t:"Research bot",s:"weekly learning",d:"Writes research notes and a weekly learning digest to the shared drive."},
+{id:"bz",x:10,y:96,w:105,h:58,c:"a",t:["Client-chat","bot"],s:"Grok",d:"Talks with the client's ops lead about every system. Opens changes into test areas; otherwise writes a ticket and posts it to the dispatch thread. Logs every conversation to the drive."},
+{id:"pm",x:127,y:96,w:106,h:58,c:"a",t:["Project-","manager bot"],s:"Grok",d:"Outer loop: owner's decision list, dispatch, nudge every 30 min, escalate after 2 h, briefs 09:00 and 21:00."},
+{id:"op",x:245,y:96,w:105,h:58,c:"a",t:["Packet","bot"],s:"Grok",d:"Turns requests (text, screenshots, forwarded threads) into frozen tickets and marks them ready."},
+{id:"ib",x:10,y:196,w:340,h:42,c:"r",t:"Ticket board + dispatch thread",s:"inbox synced every 5 min",d:"All requests land here. Files dropped in the drive inbox are synced to the board every 5 minutes."},
+{id:"rt",x:10,y:282,w:160,h:58,c:"a",t:"Engineering owner",s:["Claude Code","runs every 30 min"],d:"Owns engineering end to end: splits tickets, starts builds, handles blocks, opens repair tickets."},
+{id:"ad",x:190,y:282,w:160,h:58,c:"a",t:"Advisor",s:["Claude","daily check of results"],d:"A separate reviewer of the whole operation: checks results daily and files findings for the engineering owner."},
+{id:"bs",x:10,y:378,w:160,h:58,c:"e",t:"Build sessions",s:["Codex · Claude · DeepSeek","chosen by the broker"],d:"Short-lived coding sessions, one per ticket, model chosen by the broker."},
+{id:"dt",x:190,y:378,w:160,h:58,c:"a",t:"Duet checker",s:["Claude · 08:00 & 20:00","uses test accounts"],d:"Twice a day it logs in with test accounts and checks the live systems like a user would, writing results to the drive."},
+{id:"rn",x:10,y:476,w:340,h:52,c:"e",t:"Runner — a script, not a bot",s:"other-vendor review · merge · deploy · verify",d:"Deterministic code: the parts that must never improvise are not given to a chatbot."}],
+edges:[{a:"cl",b:"bz",l:"chats"},{a:"du",b:"pm",l:"talks"},{a:"bz",b:"ib",l:"ticket / test PR"},{a:"pm",b:"ib",l:"dispatch"},{a:"op",b:"ib",l:"frozen packet"},{a:"ib",b:"rt",l:"nudged 30 min"},{a:"ad",b:"rt",l:"findings",dy:-52},{a:"rt",b:"bs",l:"starts"},{a:"bs",b:"rn",l:"change"}]};
+
+var P=[["r","Request","client or owner"],["g","Gate 1 · Freeze","goal, done-test, out of scope, prod check"],["e","Build","model chosen by broker"],["g","Gate 2 · Test gate","tests on new code vs old code"],["g","Gate 3 · Other-vendor review","FAIL → rework, max 2 rounds"],["g","Gate 4 · Risk tier T0–T3","decides auto-merge"],["e","Merge",""],["g","Gate 5 · Release recipe","known files only; no auto DB change or new secret"],["e","Deploy","from release relay"],["g","Gate 6 · Post-deploy check","fails → auto rollback"],["l","Gate 7 · Three proofs → VERIFIED","read-backs · verify tool · prod check"]];
+var PD=["A client message or an owner request.","Nothing is built until the ticket is frozen: one-line goal, done-test, out of scope, production check, which customers it affects.","A coding session builds on its own branch.","The Runner runs the tests on the old code and on the new code; the new code must not make anything worse.","An AI from a different vendor reviews in a read-only copy. FAIL sends it back; after 2 rounds the engineering owner takes over.","Each change gets a risk tier T0–T3; the tier decides whether it may merge automatically.","Merged into main.","Release recipes only allow known files. Database migrations and new secrets or settings are never applied automatically — they stop for a human.","Production commands run from a separate release relay machine.","After deploy, the live version is read back. If health fails (e.g. no OK response within 60 s), it rolls back to the previous version.","Closed only with three proofs: the acceptance read-backs, the verify tool, and the live production check."];
+D.e={title:"Gates",h:P.length*50+10,nodes:P.map(function(p,i){return {id:"p"+i,x:10,y:10+i*50,w:205,h:38,c:p[0],t:p[1],s:p[2]||undefined,fs:11,d:PD[i]}}).concat([
+{id:"o1",x:228,y:10,w:122,h:96,c:"p",t:["Owner-only"],s:["money · delete data","keys · sends","security","≤3 a day"],d:"These never go to a bot: spending money, deleting production data, secrets only the owner has, anything sent to the client or their team, security and permissions."},
+{id:"o2",x:228,y:118,w:122,h:78,c:"g",t:["Send switch","+ e-stop"],s:["for client chat","messages"],d:"Messages into client chat groups have a master switch, test-group mode and an emergency stop."},
+{id:"o3",x:228,y:208,w:122,h:86,c:"g",t:["Money check"],s:["order by order","vs the ERP","auto rollback"],d:"After go-live, money figures are checked order by order against the client's ERP; an error rolls back automatically."},
+{id:"o4",x:228,y:306,w:122,h:86,c:"a",t:["Fix the class"],s:["a failure gets a","repair ticket for","the rule itself"],d:"When something fails, the fix goes into the rule, recipe or test, so the whole class of failure is closed — not just this one case."},
+{id:"o5",x:228,y:404,w:122,h:86,c:"r",t:["Secrets masked"],s:["IPs, phones, tokens","stripped from every","log and report"],d:"Collectors and report syncs scan for secrets and mask IPs, phone numbers, emails and tokens before anything is written."}]),
+edges:P.slice(1).map(function(p,i){return {a:"p"+i,b:"p"+(i+1)}}),zones:[{x:222,y:2,w:134,h:496,t:"",f:"#fff",s:"#cbd5e1"}]};
+
+D.f={title:"Usage & reporting",h:520,zones:[{x:4,y:4,w:118,h:390,t:"COLLECT",s:"#475569"},{x:124,y:4,w:114,h:390,t:"DECIDE / GUARD",s:"#dc2626"},{x:240,y:4,w:116,h:390,t:"REPORT",s:"#059669"}],nodes:[
+{id:"c1",x:10,y:26,w:106,h:50,c:"r",t:"AI usage",s:["all subscriptions","every 30 min"],d:"Reads each AI subscription's usage and writes one file the broker reads."},
+{id:"c2",x:10,y:86,w:106,h:50,c:"r",t:"Usage ledger",s:["tokens per run","hourly"],d:"Hourly ledger of tokens per run and per model."},
+{id:"c3",x:10,y:146,w:106,h:50,c:"r",t:"Balances & bills",s:["hourly / monthly","read-only access"],d:"Pay-per-use balance hourly; cloud bills through a read-only account. Amounts never leave the collector's records."},
+{id:"c4",x:10,y:206,w:106,h:50,c:"r",t:"Device watch",s:["every 15 min","no AI, read-only"],d:"Disk, memory, load, service status and new log lines on every machine. Masks IPs, phones, emails and tokens."},
+{id:"c5",x:10,y:266,w:106,h:50,c:"r",t:"Health & stuck",s:["heartbeat · watchdog","stray processes"],d:"Heartbeat, stuck-ticket watchdog, lane detector, stray-process check, chat alert timer."},
+{id:"c6",x:10,y:326,w:106,h:50,c:"r",t:"Report sync",s:["every 30 min","secret scan"],d:"Copies the engineering owner's reports and decisions to the drive with an index. Upload only, never deletes."},
+{id:"g1",x:130,y:26,w:102,h:50,c:"e",t:"Model broker",s:["live routing"],d:"Routes jobs by remaining quota (diagram C)."},
+{id:"g2",x:130,y:96,w:102,h:56,c:"g",t:"Waste breaker",s:[">20% tokens","wasted in 24 h"],d:"Daily snapshot (no AI): if over 20% of the last 24 h of tokens went to runs that didn't merge, it raises a breaker."},
+{id:"g3",x:130,y:172,w:102,h:56,c:"g",t:"Cost pace",s:["weekly","silent unless over"],d:"Every Monday compares spend to budget pace; only speaks if over."},
+{id:"g4",x:130,y:248,w:102,h:56,c:"g",t:"Alert rule",s:["once on change","once on recovery"],d:"No alert spam: one alert when something breaks, one when it recovers."},
+{id:"r1",x:246,y:26,w:104,h:50,c:"a",t:"PM briefs",s:["09:00 & 21:00","+ daily pipeline"],d:"Twice-daily briefs to the owner and a daily pipeline page with three numbers and what's next."},
+{id:"r2",x:246,y:86,w:104,h:50,c:"a",t:"Advisor check",s:["daily"],d:"Daily check of results by a separate AI advisor."},
+{id:"r3",x:246,y:146,w:104,h:50,c:"a",t:"Duet checks",s:["08:00 & 20:00","test accounts"],d:"Logs in as a test user and checks the live systems."},
+{id:"r4",x:246,y:206,w:104,h:50,c:"r",t:"Cost ledger",s:["monthly + advice"],d:"Monthly ledger and spreadsheet plus one AI-written advice note."},
+{id:"r5",x:246,y:266,w:104,h:50,c:"r",t:"Workflow review",s:["monthly"],d:"Runs and tokens by model, rework rate, hours from ready to verified, rollbacks — as a reviewed document."},
+{id:"r6",x:246,y:326,w:104,h:50,c:"l",dash:1,t:"Live Console",s:["one live dashboard","being built"],tag:"BUILDING",d:"A single live dashboard for usage from every source, workflow state and tools. In progress — not finished yet."},
+{id:"bt",x:10,y:410,w:340,h:96,c:"r",t:"Where it all lands",s:["GitHub: every ticket, change, review and proof","Shared drive: reports, device logs, briefs, decisions","Money amounts, keys and IPs are never shown in reports"],d:"Two record stores: the ticket board holds the evidence chain; the drive holds human-readable reports."}],
+edges:[{a:"c1",b:"g1"},{a:"c2",b:"g2"},{a:"c3",b:"g3"},{a:"c4",b:"g4"}]};
+
+D.g={title:"What runs where",h:610,zones:[
+{x:4,y:4,w:352,h:84,t:"CLOUD BOT WORKSPACE",s:"#7c3aed",f:"#faf5ff"},
+{x:4,y:98,w:352,h:136,t:"HOME PC · LINUX — TODAY'S ENGINE",s:"#2563eb",f:"#eff6ff"},
+{x:4,y:244,w:352,h:62,t:"ALWAYS-ON PC — PLANNED",s:"#2563eb",f:"#fff",dash:1},
+{x:4,y:316,w:352,h:76,t:"CLOUD SERVICES",s:"#475569"},
+{x:4,y:402,w:352,h:150,t:"PRODUCTION",s:"#059669",f:"#f0fdf4"}],nodes:[
+{id:"b1",x:12,y:24,w:80,h:54,c:"a",t:["PM","bot"],fs:11,d:"The owner's only contact. Runs a follow-up routine every 10 min, briefs at 09:00 and 21:00, and a weekly cloud inventory check."},
+{id:"b2",x:98,y:24,w:80,h:54,c:"a",t:["Client-chat","bot"],fs:11,d:"Chats with the client's ops lead and logs every conversation to the shared drive."},
+{id:"b3",x:184,y:24,w:80,h:54,c:"a",t:["Packet","bot"],fs:11,d:"Turns requests into frozen tickets on the ticket board."},
+{id:"b4",x:270,y:24,w:80,h:54,c:"a",t:["Research","bot"],fs:11,d:"Research notes and weekly learning digest."},
+{id:"h1",x:12,y:118,w:106,h:50,c:"a",t:"Engineering",s:"owner sessions",fs:11,d:"Claude Code / Codex / Cursor sessions."},
+{id:"h2",x:127,y:118,w:106,h:50,c:"e",t:"Runner",s:"+ launcher",fs:11,d:"Review, gate, merge, deploy, verify."},
+{id:"h3",x:242,y:118,w:106,h:50,c:"r",t:"Timers",s:"collectors · watch",fs:11,d:"Usage collector, ledgers, device watch, report sync."},
+{id:"h4",x:12,y:176,w:336,h:50,c:"r",t:"Private network between the owner's machines",s:"links the home PC and the owner's other machines",fs:11,d:"A private mesh network links the owner's machines so they can reach each other securely."},
+{id:"bd",x:12,y:262,w:336,h:38,c:"e",dash:1,t:"Move engine + console to an always-on PC",s:"waiting on owner decision",tag:"PLANNED",fs:11,d:"Today the engine runs on a home PC that can shut down. Plan: move it to an always-on PC. Not done yet."},
+{id:"s1",x:12,y:336,w:164,h:48,c:"r",t:"GitHub",s:"tickets · changes · tests",fs:11,d:"Ticket board, code, automated tests."},
+{id:"s2",x:184,y:336,w:164,h:48,c:"r",t:"Shared drive",s:"records · reports",fs:11,d:"Reports, logs, briefs, decisions."},
+{id:"p1",x:12,y:422,w:164,h:56,c:"e",t:"Release relay",s:["test areas","runs deploy commands"],fs:11,d:"Hosts the test areas and runs every production command, so the engine never touches production directly."},
+{id:"p2",x:184,y:422,w:164,h:56,c:"l",t:"Cloud production",s:["orders · gift · stamp","portal · forms"],fs:11,d:"The live business systems in a mainland-China cloud region."},
+{id:"p3",x:12,y:488,w:164,h:56,c:"l",t:"Console server",s:"small overseas server",fs:11,d:"Small server for the Live Console."},
+{id:"p4",x:184,y:488,w:164,h:56,c:"l",t:"Chat sender PC",s:"sends to client groups",fs:11,d:"A Windows PC that sends work-chat messages; behind the send switch and e-stop."},
+{id:"lg",x:12,y:562,w:336,h:40,c:"r",t:"Every machine: device watch every 15 min",s:"disk · memory · services · new log lines",fs:11,d:"Read-only health watch, no AI."}],
+edges:[]};
+
+["a","b","c","d","e","f","g"].forEach(function(k){draw(k,D[k])});
+var q=new URLSearchParams(location.search).get("poster");if(q){document.body.classList.add("poster");document.querySelectorAll(".sec").forEach(function(e){if(e.id!=="s-"+q)e.style.display="none"});}
+</script></body></html>
